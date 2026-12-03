@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.deal.dto.CreditDto;
 import org.example.deal.dto.LoanOfferDto;
 import org.example.deal.dto.StatementStatusHistoryDto;
+import org.example.deal.exception.OfferAlreadySelectedException;
 import org.example.deal.exception.StatementNotFoundException;
 import org.example.deal.jpa.Credit;
 import org.example.deal.jpa.Statement;
@@ -32,7 +33,10 @@ public class StatementUpdater {
 
     @Transactional
     public Statement approve(LoanOfferDto offer) {
-        Statement statement = findStatement(offer.statementId());
+        Statement statement = findStatementForUpdate(offer.statementId());
+        if (statement.getStatus() != ApplicationStatus.PREAPPROVAL) {
+            throw new OfferAlreadySelectedException(statement.getId(), statement.getStatus());
+        }
         statement.setAppliedOffer(offer);
         changeStatus(statement, ApplicationStatus.APPROVED, ChangeType.MANUAL);
         Statement saved = statementRepository.save(statement);
@@ -42,7 +46,10 @@ public class StatementUpdater {
 
     @Transactional
     public void completeWithCredit(UUID statementId, CreditDto creditDto) {
-        Statement statement = findStatement(statementId);
+        Statement statement = findStatementForUpdate(statementId);
+        if (statement.getStatus() != ApplicationStatus.APPROVED) {
+            throw new OfferAlreadySelectedException(statement.getId(), statement.getStatus());
+        }
         Credit credit = creditRepository.save(mapper.toCredit(creditDto));
         log.info("Credit saved: id={}", credit.getId());
 
@@ -55,6 +62,21 @@ public class StatementUpdater {
     private Statement findStatement(UUID id) {
         return statementRepository.findById(id)
                 .orElseThrow(() -> new StatementNotFoundException(id));
+    @Transactional
+    public void revertToPreapproval(UUID statementId) {
+        Statement statement = findStatementForUpdate(statementId);
+        if (statement.getStatus() != ApplicationStatus.APPROVED) {
+            log.warn("Statement {} is {}, revert skipped", statementId, statement.getStatus());
+            return;
+        }
+        statement.setAppliedOffer(null);
+        changeStatus(statement, ApplicationStatus.PREAPPROVAL, ChangeType.AUTOMATIC);
+        statementRepository.save(statement);
+        log.info("Statement {} reverted to PREAPPROVAL", statementId);
+    }
+
+    private Statement findStatementForUpdate(UUID id) {
+        return statementRepository.findWithLockingById(id).orElseThrow(() -> new StatementNotFoundException(id));
     }
 
     private void changeStatus(Statement statement, ApplicationStatus status, ChangeType changeType) {

@@ -48,14 +48,36 @@ public class DealService {
         log.info("Select offer: offer={}", offer);
 
         Statement statement = statementUpdater.approve(offer);
+        UUID statementId = statement.getId();
 
-        ScoringDataDto scoringData = mapper.toScoringData(statement.getClient(), offer);
-        CreditDto creditDto = calculatorClient.calculate(scoringData);
-        if (creditDto == null) {
-            throw new CalculatorUnavailableException("Калькулятор не вернул расчёт кредита", null);
+        CreditDto creditDto;
+        try {
+            ScoringDataDto scoringData = mapper.toScoringData(statement.getClient(), offer);
+            creditDto = calculatorClient.calculate(scoringData);
+            if (creditDto == null) {
+                throw new CalculatorUnavailableException("Калькулятор не вернул расчёт кредита", null);
+            }
+        } catch (RuntimeException e) {
+            revertSelection(statementId, e);
+            throw e;
         }
+
+        statementUpdater.completeWithCredit(statementId, creditDto);
+        log.info("Offer selected, statement {} is CC_APPROVED", statementId);
+    }
 
         statementUpdater.completeWithCredit(statement.getId(), creditDto);
         log.info("Offer selected, statement {} is CC_APPROVED", statement.getId());
+    }
+}
+
+    private void revertSelection(UUID statementId, RuntimeException cause) {
+        log.warn("Credit calculation failed for statement {}, reverting to PREAPPROVAL", statementId);
+        try {
+            statementUpdater.revertToPreapproval(statementId);
+        } catch (RuntimeException revertError) {
+            log.error("Failed to revert statement {} to PREAPPROVAL", statementId, revertError);
+            cause.addSuppressed(revertError);
+        }
     }
 }

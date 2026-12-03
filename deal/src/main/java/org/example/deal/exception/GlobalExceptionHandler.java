@@ -34,6 +34,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.BAD_GATEWAY, e.getMessage());
     }
 
+    @ExceptionHandler(OfferAlreadySelectedException.class)
+    public ResponseEntity<Object> handleOfferAlreadySelected(OfferAlreadySelectedException e) {
+        log.warn("Offer already selected: {}", e.getMessage());
+        return build(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleUnexpected(Exception e) {
         log.error("Unexpected error", e);
