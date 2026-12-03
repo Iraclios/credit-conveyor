@@ -5,7 +5,7 @@ spring:
   application:
     name: deal
   datasource:
-    url: jdbc:postgresql://localhost:5432/deal
+    url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5432/deal}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   jpa:
