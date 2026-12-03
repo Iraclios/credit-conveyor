@@ -1,5 +1,11 @@
 package org.example.deal.exception;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.UUID;
 import org.example.deal.dto.ErrorDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -10,13 +16,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.context.request.WebRequest;
-
-import java.util.List;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class GlobalExceptionHandlerTest {
 
@@ -47,8 +46,8 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleCalculatorUnavailable_calculatorUnavailableException_returns502() {
-        ResponseEntity<Object> response = handler.handleCalculatorUnavailable(
-                new CalculatorUnavailableException("недоступен", null));
+        ResponseEntity<Object> response =
+                handler.handleCalculatorUnavailable(new CalculatorUnavailableException("недоступен", null));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
         assertThat(body(response).message()).isEqualTo("недоступен");
@@ -67,9 +66,10 @@ class GlobalExceptionHandlerTest {
         MethodArgumentNotValidException ex = mock(MethodArgumentNotValidException.class);
         BindingResult bindingResult = mock(BindingResult.class);
         when(ex.getBindingResult()).thenReturn(bindingResult);
-        when(bindingResult.getFieldErrors()).thenReturn(List.of(
-                new FieldError("request", "amount", "должно быть не меньше 30000"),
-                new FieldError("request", "term", "должно быть не меньше 6")));
+        when(bindingResult.getFieldErrors())
+                .thenReturn(List.of(
+                        new FieldError("request", "amount", "должно быть не меньше 30000"),
+                        new FieldError("request", "term", "должно быть не меньше 6")));
 
         ResponseEntity<Object> response = handler.handleExceptionInternal(
                 ex, null, new HttpHeaders(), HttpStatus.BAD_REQUEST, mock(WebRequest.class));
@@ -80,11 +80,15 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleExceptionInternal_problemDetailPresent_usesProblemDetailText() {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.METHOD_NOT_ALLOWED, "метод не поддерживается");
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.METHOD_NOT_ALLOWED, "метод не поддерживается");
 
         ResponseEntity<Object> response = handler.handleExceptionInternal(
-                new RuntimeException("x"), problem, new HttpHeaders(),
-                HttpStatus.METHOD_NOT_ALLOWED, mock(WebRequest.class));
+                new RuntimeException("x"),
+                problem,
+                new HttpHeaders(),
+                HttpStatus.METHOD_NOT_ALLOWED,
+                mock(WebRequest.class));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
         assertThat(body(response).message()).isEqualTo("метод не поддерживается");
@@ -93,10 +97,12 @@ class GlobalExceptionHandlerTest {
     @Test
     void handleExceptionInternal_noProblemDetail_usesExceptionMessage() {
         ResponseEntity<Object> response = handler.handleExceptionInternal(
-                new RuntimeException("причина"), null, new HttpHeaders(),
-                HttpStatus.BAD_REQUEST, mock(WebRequest.class));
+                new RuntimeException("причина"),
+                null,
+                new HttpHeaders(),
+                HttpStatus.BAD_REQUEST,
+                mock(WebRequest.class));
 
         assertThat(body(response).message()).isEqualTo("причина");
     }
 }
-

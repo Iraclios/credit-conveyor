@@ -1,5 +1,18 @@
 package org.example.deal.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.AdditionalAnswers.returnsFirstArg;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.example.deal.dto.CreditDto;
 import org.example.deal.dto.LoanOfferDto;
 import org.example.deal.dto.StatementStatusHistoryDto;
@@ -17,34 +30,25 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.AdditionalAnswers.returnsFirstArg;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class StatementUpdaterTest {
 
     @Mock
     private StatementRepository statementRepository;
+
     @Mock
     private CreditRepository creditRepository;
+
     @Mock
     private DealMapper mapper;
+
     @InjectMocks
     private StatementUpdater updater;
 
     private Statement newStatement(UUID id) {
         List<StatementStatusHistoryDto> history = new ArrayList<>();
-        history.add(
-                new StatementStatusHistoryDto(ApplicationStatus.PREAPPROVAL, LocalDateTime.now(), ChangeType.AUTOMATIC));
+        history.add(new StatementStatusHistoryDto(
+                ApplicationStatus.PREAPPROVAL, LocalDateTime.now(), ChangeType.AUTOMATIC));
         return Statement.builder()
                 .id(id)
                 .status(ApplicationStatus.PREAPPROVAL)

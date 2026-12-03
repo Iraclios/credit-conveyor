@@ -3,7 +3,6 @@ package org.example.deal.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -16,6 +15,4 @@ public record LoanStatementRequestDto(
         @Schema(example = "example@example.com") @NotBlank String email,
         @Schema(example = "1990-05-17") @NotNull LocalDate birthdate,
         @Schema(example = "1234") @NotBlank String passportSeries,
-        @Schema(example = "567890") @NotBlank String passportNumber
-) {
-}
+        @Schema(example = "567890") @NotBlank String passportNumber) {}

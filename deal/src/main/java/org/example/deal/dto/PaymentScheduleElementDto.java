@@ -9,6 +9,4 @@ public record PaymentScheduleElementDto(
         BigDecimal totalPayment,
         BigDecimal interestPayment,
         BigDecimal debtPayment,
-        BigDecimal remainingDebt
-) {
-}
+        BigDecimal remainingDebt) {}

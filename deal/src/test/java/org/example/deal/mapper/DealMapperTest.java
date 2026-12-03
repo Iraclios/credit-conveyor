@@ -1,17 +1,20 @@
 package org.example.deal.mapper;
 
-import org.example.deal.dto.*;
-import org.example.deal.jpa.Client;
-import org.example.deal.jpa.Credit;
-import org.example.deal.model.Passport;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.example.deal.dto.CreditDto;
+import org.example.deal.dto.LoanOfferDto;
+import org.example.deal.dto.LoanStatementRequestDto;
+import org.example.deal.dto.PaymentScheduleElementDto;
+import org.example.deal.dto.ScoringDataDto;
+import org.example.deal.jpa.Client;
+import org.example.deal.jpa.Credit;
+import org.example.deal.model.Passport;
+import org.junit.jupiter.api.Test;
 
 class DealMapperTest {
 

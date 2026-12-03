@@ -1,22 +1,21 @@
 package org.example.deal.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.deal.dto.LoanStatementRequestDto;
 import org.example.deal.dto.StatementStatusHistoryDto;
 import org.example.deal.jpa.Client;
+import org.example.deal.jpa.ClientRepository;
 import org.example.deal.jpa.Statement;
+import org.example.deal.jpa.StatementRepository;
 import org.example.deal.mapper.DealMapper;
 import org.example.deal.model.ApplicationStatus;
 import org.example.deal.model.ChangeType;
-import org.example.deal.jpa.StatementRepository;
-import org.example.deal.jpa.ClientRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Вспомогательный сервис для создания и сохранения
@@ -48,10 +47,7 @@ public class StatementCreator {
 
         LocalDateTime now = LocalDateTime.now();
         List<StatementStatusHistoryDto> history = new ArrayList<>();
-        history.add(new StatementStatusHistoryDto(
-                ApplicationStatus.PREAPPROVAL,
-                now,
-                ChangeType.AUTOMATIC));
+        history.add(new StatementStatusHistoryDto(ApplicationStatus.PREAPPROVAL, now, ChangeType.AUTOMATIC));
 
         Statement statement = Statement.builder()
                 .client(client)
@@ -65,4 +61,3 @@ public class StatementCreator {
         return statement;
     }
 }
-

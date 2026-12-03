@@ -1,5 +1,10 @@
 package org.example.deal.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.util.UUID;
 import org.example.deal.dto.LoanStatementRequestDto;
 import org.example.deal.jpa.Client;
 import org.example.deal.jpa.ClientRepository;
@@ -14,27 +19,25 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class StatementCreatorTest {
 
     @Mock
     private ClientRepository clientRepository;
+
     @Mock
     private StatementRepository statementRepository;
+
     @Mock
     private DealMapper mapper;
+
     @InjectMocks
     private StatementCreator creator;
 
     @Test
     void create_validRequest_savesClientAndStatementWithPreapprovalHistory() {
-        LoanStatementRequestDto request = new LoanStatementRequestDto(null, null, null, null, null, null, null, null, null);
+        LoanStatementRequestDto request =
+                new LoanStatementRequestDto(null, null, null, null, null, null, null, null, null);
         Client client = Client.builder().build();
         Client savedClient = Client.builder().id(UUID.randomUUID()).build();
         UUID statementId = UUID.randomUUID();
@@ -60,4 +63,3 @@ class StatementCreatorTest {
         assertThat(result.getStatusHistory().getFirst().time()).isNotNull();
     }
 }
-

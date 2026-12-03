@@ -1,5 +1,15 @@
 package org.example.deal.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
 import org.example.deal.client.CalculatorClient;
 import org.example.deal.dto.CreditDto;
 import org.example.deal.dto.LoanOfferDto;
@@ -16,31 +26,26 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class DealServiceTest {
 
     @Mock
     private StatementCreator statementCreator;
+
     @Mock
     private StatementUpdater statementUpdater;
+
     @Mock
     private CalculatorClient calculatorClient;
+
     @Mock
     private DealMapper mapper;
+
     @InjectMocks
     private DealService dealService;
 
     private LoanOfferDto offerWithRate(String rate) {
-        return new LoanOfferDto(UUID.randomUUID(), null, null, null, null,
-                new BigDecimal(rate), null, null);
+        return new LoanOfferDto(UUID.randomUUID(), null, null, null, null, new BigDecimal(rate), null, null);
     }
 
     private LoanOfferDto offerWithId(UUID id) {
@@ -62,12 +67,13 @@ class DealServiceTest {
     @Test
     void createStatement_calculatorReturnsOffers_replacesStatementId() {
         UUID statementId = UUID.randomUUID();
-        LoanStatementRequestDto request = new LoanStatementRequestDto(
-                new BigDecimal("100000"), 12, null, null, null, null, null, null, null);
+        LoanStatementRequestDto request =
+                new LoanStatementRequestDto(new BigDecimal("100000"), 12, null, null, null, null, null, null, null);
         Statement statement = Statement.builder().id(statementId).build();
         when(statementCreator.create(request)).thenReturn(statement);
-        when(calculatorClient.getOffers(request)).thenReturn(List.of(
-                offerWithRate("15"), offerWithRate("14"), offerWithRate("13"), offerWithRate("12")));
+        when(calculatorClient.getOffers(request))
+                .thenReturn(
+                        List.of(offerWithRate("15"), offerWithRate("14"), offerWithRate("13"), offerWithRate("12")));
 
         List<LoanOfferDto> result = dealService.createStatement(request);
 
@@ -79,7 +85,8 @@ class DealServiceTest {
     @Test
     void createStatement_calculatorReturnsNoOffers_throwsCalculatorUnavailableException() {
         LoanStatementRequestDto request = emptyRequest();
-        when(statementCreator.create(request)).thenReturn(Statement.builder().id(UUID.randomUUID()).build());
+        when(statementCreator.create(request))
+                .thenReturn(Statement.builder().id(UUID.randomUUID()).build());
         when(calculatorClient.getOffers(request)).thenReturn(List.of());
 
         assertThatThrownBy(() -> dealService.createStatement(request))
@@ -89,7 +96,8 @@ class DealServiceTest {
     @Test
     void createStatement_calculatorReturnsNull_throwsCalculatorUnavailableException() {
         LoanStatementRequestDto request = emptyRequest();
-        when(statementCreator.create(request)).thenReturn(Statement.builder().id(UUID.randomUUID()).build());
+        when(statementCreator.create(request))
+                .thenReturn(Statement.builder().id(UUID.randomUUID()).build());
         when(calculatorClient.getOffers(request)).thenReturn(null);
 
         assertThatThrownBy(() -> dealService.createStatement(request))
@@ -124,8 +132,7 @@ class DealServiceTest {
         when(mapper.toScoringData(client, offer)).thenReturn(scoring);
         when(calculatorClient.calculate(scoring)).thenThrow(new CalculatorRejectedException("отказ"));
 
-        assertThatThrownBy(() -> dealService.selectOffer(offer))
-                .isInstanceOf(CalculatorRejectedException.class);
+        assertThatThrownBy(() -> dealService.selectOffer(offer)).isInstanceOf(CalculatorRejectedException.class);
         verify(statementUpdater, never()).completeWithCredit(any(UUID.class), any(CreditDto.class));
     }
 
@@ -140,9 +147,7 @@ class DealServiceTest {
         when(mapper.toScoringData(client, offer)).thenReturn(scoring);
         when(calculatorClient.calculate(scoring)).thenReturn(null);
 
-        assertThatThrownBy(() -> dealService.selectOffer(offer))
-                .isInstanceOf(CalculatorUnavailableException.class);
+        assertThatThrownBy(() -> dealService.selectOffer(offer)).isInstanceOf(CalculatorUnavailableException.class);
         verify(statementUpdater, never()).completeWithCredit(any(UUID.class), any(CreditDto.class));
     }
 }
-

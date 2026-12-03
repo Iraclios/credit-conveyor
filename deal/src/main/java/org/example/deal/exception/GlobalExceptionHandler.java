@@ -1,16 +1,19 @@
 package org.example.deal.exception;
 
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.example.deal.dto.ErrorDto;
 import org.jspecify.annotations.NonNull;
-import org.springframework.http.*;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
-import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
@@ -47,11 +50,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @Override
-    protected ResponseEntity<Object> handleExceptionInternal(@NonNull Exception ex,
-                                                             Object body,
-                                                             @NonNull HttpHeaders headers,
-                                                             @NonNull HttpStatusCode statusCode,
-                                                             @NonNull WebRequest request) {
+    protected ResponseEntity<Object> handleExceptionInternal(
+            @NonNull Exception ex,
+            Object body,
+            @NonNull HttpHeaders headers,
+            @NonNull HttpStatusCode statusCode,
+            @NonNull WebRequest request) {
         String message;
         if (ex instanceof MethodArgumentNotValidException manv) {
             message = manv.getBindingResult().getFieldErrors().stream()
@@ -65,9 +69,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             message = ex.getMessage();
             log.warn("Request error {}: {}", statusCode.value(), message);
         }
-        return ResponseEntity.status(statusCode)
-                .headers(headers)
-                .body(ErrorDto.of(statusCode.value(), message));
+        return ResponseEntity.status(statusCode).headers(headers).body(ErrorDto.of(statusCode.value(), message));
     }
 
     private ResponseEntity<Object> build(HttpStatus status, String message) {

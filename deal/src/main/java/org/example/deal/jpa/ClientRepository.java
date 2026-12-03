@@ -1,8 +1,6 @@
 package org.example.deal.jpa;
 
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.UUID;
-
-public interface ClientRepository extends JpaRepository<Client, UUID> {
-}
+public interface ClientRepository extends JpaRepository<Client, UUID> {}

@@ -1,5 +1,8 @@
 package org.example.deal.service;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.deal.client.CalculatorClient;
@@ -7,7 +10,10 @@ import org.example.deal.dto.CreditDto;
 import org.example.deal.dto.LoanOfferDto;
 import org.example.deal.dto.LoanStatementRequestDto;
 import org.example.deal.dto.ScoringDataDto;
+import org.example.deal.exception.CalculatorRejectedException;
 import org.example.deal.exception.CalculatorUnavailableException;
+import org.example.deal.exception.OfferAlreadySelectedException;
+import org.example.deal.exception.StatementNotFoundException;
 import org.example.deal.jpa.Statement;
 import org.example.deal.mapper.DealMapper;
 import org.springframework.stereotype.Service;

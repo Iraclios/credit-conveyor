@@ -1,5 +1,9 @@
 package org.example.deal.client;
 
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.example.deal.dto.CreditDto;
 import org.example.deal.dto.LoanOfferDto;
@@ -16,11 +20,6 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
-import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-
 @Slf4j
 @Component
 public class CalculatorClient {
@@ -28,14 +27,13 @@ public class CalculatorClient {
     private final RestClient calculatorRestClient;
 
     public CalculatorClient(RestClient.Builder builder, CalculatorProperties properties) {
-        this.calculatorRestClient = builder
-                .baseUrl(properties.baseUrl())
-                .build();
+        this.calculatorRestClient = builder.baseUrl(properties.baseUrl()).build();
     }
 
     public List<LoanOfferDto> getOffers(LoanStatementRequestDto request) {
         log.info("Calculator /offers: amount={}, term={}", request.amount(), request.term());
-        List<LoanOfferDto> offers = execute(() -> calculatorRestClient.post()
+        List<LoanOfferDto> offers = execute(() -> calculatorRestClient
+                .post()
                 .uri("/calculator/offers")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -47,14 +45,17 @@ public class CalculatorClient {
 
     public CreditDto calculate(ScoringDataDto data) {
         log.info("Calculator /calc: amount={}, term={}", data.amount(), data.term());
-        CreditDto credit = execute(() -> calculatorRestClient.post()
+        CreditDto credit = execute(() -> calculatorRestClient
+                .post()
                 .uri("/calculator/calc")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(data)
                 .retrieve()
                 .body(CreditDto.class));
-        log.info("Calculator /calc: credit calculated, rate={}, psk={}",
-                credit == null ? null : credit.rate(), credit == null ? null : credit.psk());
+        log.info(
+                "Calculator /calc: credit calculated, rate={}, psk={}",
+                credit == null ? null : credit.rate(),
+                credit == null ? null : credit.psk());
         return credit;
     }
 
@@ -97,7 +98,5 @@ public class CalculatorClient {
         return field + ": " + item.get("msg");
     }
 
-    private record ErrorBody(Object detail) {
-    }
+    private record ErrorBody(Object detail) {}
 }
-

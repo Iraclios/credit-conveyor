@@ -13,6 +13,4 @@ public record ScoringDataDto(
         String passportSeries,
         String passportNumber,
         Boolean isInsuranceEnabled,
-        Boolean isSalaryClient
-) {
-}
+        Boolean isSalaryClient) {}

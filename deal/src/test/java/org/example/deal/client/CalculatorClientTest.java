@@ -1,5 +1,17 @@
 package org.example.deal.client;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import org.example.deal.dto.CreditDto;
 import org.example.deal.dto.LoanOfferDto;
 import org.example.deal.dto.LoanStatementRequestDto;
@@ -13,19 +25,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
-
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.http.HttpMethod.POST;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class CalculatorClientTest {
 
@@ -53,8 +52,7 @@ class CalculatorClientTest {
     }
 
     private ScoringDataDto scoringData() {
-        return new ScoringDataDto(new BigDecimal("100000"), 12,
-                null, null, null, null, null, null, null, null);
+        return new ScoringDataDto(new BigDecimal("100000"), 12, null, null, null, null, null, null, null, null);
     }
 
     @Test
@@ -147,19 +145,15 @@ class CalculatorClientTest {
         server.expect(requestTo("http://calculator/calculator/calc"))
                 .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
 
-        assertThatThrownBy(() -> client.calculate(scoringData()))
-                .isInstanceOf(CalculatorUnavailableException.class);
+        assertThatThrownBy(() -> client.calculate(scoringData())).isInstanceOf(CalculatorUnavailableException.class);
     }
 
     @Test
     void getOffers_connectionFails_throwsCalculatorUnavailableException() {
-        server.expect(requestTo("http://calculator/calculator/offers"))
-                .andRespond(request -> {
-                    throw new IOException("connection refused");
-                });
+        server.expect(requestTo("http://calculator/calculator/offers")).andRespond(request -> {
+            throw new IOException("connection refused");
+        });
 
-        assertThatThrownBy(() -> client.getOffers(request()))
-                .isInstanceOf(CalculatorUnavailableException.class);
+        assertThatThrownBy(() -> client.getOffers(request())).isInstanceOf(CalculatorUnavailableException.class);
     }
 }
-

@@ -11,6 +11,4 @@ public record CreditDto(
         BigDecimal psk,
         Boolean isInsuranceEnabled,
         Boolean isSalaryClient,
-        List<PaymentScheduleElementDto> paymentSchedule
-) {
-}
+        List<PaymentScheduleElementDto> paymentSchedule) {}

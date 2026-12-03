@@ -1,5 +1,9 @@
 package org.example.deal.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.deal.dto.CreditDto;
@@ -8,12 +12,12 @@ import org.example.deal.dto.StatementStatusHistoryDto;
 import org.example.deal.exception.OfferAlreadySelectedException;
 import org.example.deal.exception.StatementNotFoundException;
 import org.example.deal.jpa.Credit;
+import org.example.deal.jpa.CreditRepository;
 import org.example.deal.jpa.Statement;
+import org.example.deal.jpa.StatementRepository;
 import org.example.deal.mapper.DealMapper;
 import org.example.deal.model.ApplicationStatus;
 import org.example.deal.model.ChangeType;
-import org.example.deal.jpa.StatementRepository;
-import org.example.deal.jpa.CreditRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -129,11 +133,7 @@ public class StatementUpdater {
     private void changeStatus(Statement statement, ApplicationStatus status, ChangeType changeType) {
         statement.setStatus(status);
         List<StatementStatusHistoryDto> history = new ArrayList<>(statement.getStatusHistory());
-        history.add(new StatementStatusHistoryDto(
-                status,
-                LocalDateTime.now(),
-                changeType));
+        history.add(new StatementStatusHistoryDto(status, LocalDateTime.now(), changeType));
         statement.setStatusHistory(history);
     }
 }
-

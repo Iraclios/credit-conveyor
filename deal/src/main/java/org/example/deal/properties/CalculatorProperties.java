@@ -6,5 +6,4 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties(prefix = "app.calculator")
-public record CalculatorProperties(@NotBlank String baseUrl) {
-}
+public record CalculatorProperties(@NotBlank String baseUrl) {}
