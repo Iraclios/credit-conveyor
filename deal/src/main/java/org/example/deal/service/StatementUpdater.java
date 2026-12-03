@@ -17,11 +17,11 @@ import org.example.deal.jpa.CreditRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
+/**
+ * Вспомогательный сервис для обновления существующей заявки на кредит:
+ * меняет её статус, дополняет историю статусов и
+ * сохраняет связанные данные (выбранное предложение, кредит).
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -31,6 +31,18 @@ public class StatementUpdater {
     private final CreditRepository creditRepository;
     private final DealMapper mapper;
 
+    /**
+     * Для фиксации выбранного клиентом кредитного предложения
+     *
+     * <p>Читает заявку под блокировкой и разрешает только переход из PREAPPROVAL в APPROVED. Сохраняет
+     * предложение в заявке, переводит заявку в статус APPROVED и добавляет запись
+     * в историю статусов.
+     *
+     * @param offer кредитное предложение, выбранное клиентом; должно содержать id заявки
+     * @return заявка после обновления и сохранения
+     * @throws StatementNotFoundException если заявка с указанным id не найдена
+     * @throws OfferAlreadySelectedException если заявка не находится в статусе PREAPPROVAL
+     */
     @Transactional
     public Statement approve(LoanOfferDto offer) {
         Statement statement = findStatementForUpdate(offer.statementId());
@@ -44,6 +56,18 @@ public class StatementUpdater {
         return saved;
     }
 
+    /**
+     * Для завершения оформления заявки
+     *
+     * <p>Выполняет создание и сохранение сущности кредита на основе ответа калькулятора. Привязывает ее к
+     * заявке, переводит заявку в статус CC_APPROVED и добавляет запись в историю статусов.
+     * Создание кредита возможно только если заявка находится в статусе APPROVED.
+     *
+     * @param statementId идентификатор заявки
+     * @param creditDto результат, полученный от калькулятора
+     * @throws StatementNotFoundException если заявка с указанным id не найдена
+     * @throws OfferAlreadySelectedException если заявка не находится в статусе APPROVED
+     */
     @Transactional
     public void completeWithCredit(UUID statementId, CreditDto creditDto) {
         Statement statement = findStatementForUpdate(statementId);

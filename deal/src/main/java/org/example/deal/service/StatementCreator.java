@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Вспомогательный сервис для создания и сохранения
+ * в базе клиента и новой заявки на кредит
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -27,6 +31,16 @@ public class StatementCreator {
     private final StatementRepository statementRepository;
     private final DealMapper mapper;
 
+    /**
+     * Для создания как клиента, так и заявки на основе данных первичного запроса
+     * <p>
+     * Заявка изначально при создании получает статус PREAPPROVAL, а в историю статусов
+     * добавляется запись об этом. Клиент и заявка
+     * сохраняются в одной транзакции.
+     *
+     * @param request данные клиента и параметры запрашиваемого кредита
+     * @return созданная заявка, связанная с только что созданным клиентом
+     */
     @Transactional
     public Statement create(LoanStatementRequestDto request) {
         Client client = clientRepository.save(mapper.toClient(request));

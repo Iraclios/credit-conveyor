@@ -12,9 +12,10 @@ import org.example.deal.jpa.Statement;
 import org.example.deal.mapper.DealMapper;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.UUID;
-
+/**
+ * Основной сервис микросервиса deal: оркестрирует создание заявки на кредит и выбор клиентом
+ * кредитного предложения, взаимодействуя с калькулятором
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -27,6 +28,18 @@ public class DealService {
     private final CalculatorClient calculatorClient;
     private final DealMapper mapper;
 
+    /**
+     * Для создания заявки на кредит с последующим возвращением предложений клиенту
+     *
+     * <p>Шаги: сохраняет клиента и заявку со статусом PREAPPROVAL, запрашивает предложения у
+     * калькулятора, проверяет корректность ответа и
+     * проставляет в каждое идентификатор созданной заявки.
+     *
+     * @param request данные клиента и параметры запрашиваемого кредита
+     * @return четыре кредитных предложения от худшего к лучшему, каждое с id созданной заявки
+     * @throws CalculatorUnavailableException если калькулятор недоступен или вернул некорректный ответ
+     * @throws CalculatorRejectedException если калькулятор отклонил запрос
+     */
     public List<LoanOfferDto> createStatement(LoanStatementRequestDto request) {
         log.info("Create statement: request={}", request);
 
@@ -45,6 +58,21 @@ public class DealService {
         return result;
     }
 
+    /**
+     * Для фиксации выбора клиента
+     *
+     * <p>Шаги: переводит заявку из PREAPPROVAL в APPROVED и сохраняет выбранное предложение,
+     * формирует данные для скоринга, запрашивает у калькулятора полный расчет кредита, сохраняет
+     * его и переводит заявку в CC_APPROVED. Если же рассчитать кредит не удалось, то заявка отдельной
+     * транзакцией возвращается в PREAPPROVAL, чтобы клиент мог повторить попытку.
+     *
+     * @param offer кредитное предложение, выбранное клиентом; должно содержать id заявки
+     * @throws StatementNotFoundException если заявка не найдена
+     * @throws OfferAlreadySelectedException если выбор по заявке уже
+     *     сделан или выполняется
+     * @throws CalculatorUnavailableException если калькулятор недоступен или не вернул расчёт
+     * @throws CalculatorRejectedException если калькулятор отклонил запрос
+     */
     public void selectOffer(LoanOfferDto offer) {
         log.info("Select offer: offer={}", offer);
 
@@ -67,10 +95,13 @@ public class DealService {
         log.info("Offer selected, statement {} is CC_APPROVED", statementId);
     }
 
-        statementUpdater.completeWithCredit(statement.getId(), creditDto);
-        log.info("Offer selected, statement {} is CC_APPROVED", statement.getId());
-    }
-}
+    /**
+     * Для проверки корректности ответа калькулятора
+     *
+     * @param offers предложения, полученные от калькулятора
+     * @throws CalculatorUnavailableException если список null, одна из ставок null или
+     * число элементов списка не равно ожидаемому числу
+     */
     private void validateOffers(List<LoanOfferDto> offers) {
         int received = offers == null ? 0 : offers.size();
         if (received != EXPECTED_OFFERS_COUNT) {
@@ -83,6 +114,13 @@ public class DealService {
         }
     }
 
+    /**
+     * Для возвращения заявки в PREAPPROVAL в случае неудачи. Если и откат потерпел неудачу, то
+     * ошибка логируется и добавляется к исходному исключению как подавленная
+     *
+     * @param statementId идентификатор заявки
+     * @param cause первопричина отката
+     */
     private void revertSelection(UUID statementId, RuntimeException cause) {
         log.warn("Credit calculation failed for statement {}, reverting to PREAPPROVAL", statementId);
         try {
