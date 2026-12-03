@@ -1,7 +1,20 @@
 package org.example.deal.jpa;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.example.deal.dto.LoanOfferDto;
 import org.example.deal.dto.StatementStatusHistoryDto;
 import org.example.deal.model.ApplicationStatus;
@@ -13,6 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
+@Table(name = "statement")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -34,19 +48,23 @@ public class Statement {
     private Credit credit;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private ApplicationStatus status;
 
+    @Column(name = "creation_date")
     private LocalDateTime creationDate;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
+    @Column(name = "applied_offer", columnDefinition = "jsonb")
     private LoanOfferDto appliedOffer;
 
+    @Column(name = "sign_date")
     private LocalDateTime signDate;
 
+    @Column(name = "ses_code")
     private String sesCode;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
+    @Column(name = "status_history", columnDefinition = "jsonb")
     private List<StatementStatusHistoryDto> statusHistory;
 }
