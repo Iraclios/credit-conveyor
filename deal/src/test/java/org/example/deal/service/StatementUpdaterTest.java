@@ -65,7 +65,7 @@ class StatementUpdaterTest {
         UUID id = UUID.randomUUID();
         Statement statement = newStatement(id);
         LoanOfferDto offer = offerWithId(id);
-        when(statementRepository.findById(id)).thenReturn(Optional.of(statement));
+        when(statementRepository.findWithLockingById(id)).thenReturn(Optional.of(statement));
         when(statementRepository.save(any(Statement.class))).thenAnswer(returnsFirstArg());
 
         Statement result = updater.approve(offer);
@@ -82,7 +82,7 @@ class StatementUpdaterTest {
     void approve_statementNotFound_throwsStatementNotFoundException() {
         UUID id = UUID.randomUUID();
         LoanOfferDto offer = offerWithId(id);
-        when(statementRepository.findById(id)).thenReturn(Optional.empty());
+        when(statementRepository.findWithLockingById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> updater.approve(offer))
                 .isInstanceOf(StatementNotFoundException.class)
@@ -98,7 +98,7 @@ class StatementUpdaterTest {
         CreditDto dto = emptyCredit();
         Credit credit = Credit.builder().build();
         Credit savedCredit = Credit.builder().id(UUID.randomUUID()).build();
-        when(statementRepository.findById(id)).thenReturn(Optional.of(statement));
+        when(statementRepository.findWithLockingById(id)).thenReturn(Optional.of(statement));
         when(mapper.toCredit(dto)).thenReturn(credit);
         when(creditRepository.save(credit)).thenReturn(savedCredit);
         when(statementRepository.save(any(Statement.class))).thenAnswer(returnsFirstArg());
@@ -117,7 +117,7 @@ class StatementUpdaterTest {
     @Test
     void completeWithCredit_throwsWhenStatementNotFound() {
         UUID id = UUID.randomUUID();
-        when(statementRepository.findById(id)).thenReturn(Optional.empty());
+        when(statementRepository.findWithLockingById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> updater.completeWithCredit(id, emptyCredit()))
                 .isInstanceOf(StatementNotFoundException.class);
