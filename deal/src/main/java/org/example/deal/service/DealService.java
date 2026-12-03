@@ -20,6 +20,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DealService {
 
+    private static final int EXPECTED_OFFERS_COUNT = 4;
+
     private final StatementCreator statementCreator;
     private final StatementUpdater statementUpdater;
     private final CalculatorClient calculatorClient;
@@ -32,12 +34,11 @@ public class DealService {
         UUID statementId = statement.getId();
 
         List<LoanOfferDto> offers = calculatorClient.getOffers(request);
-        if (offers == null || offers.isEmpty()) {
-            throw new CalculatorUnavailableException("Калькулятор не вернул предложений", null);
-        }
+        validateOffers(offers);
 
         List<LoanOfferDto> result = offers.stream()
                 .map(offer -> offer.withStatementId(statementId))
+                .sorted(Comparator.comparing(LoanOfferDto::rate).reversed())
                 .toList();
 
         log.info("Statement {} created, {} offers returned", statementId, result.size());
@@ -70,6 +71,17 @@ public class DealService {
         log.info("Offer selected, statement {} is CC_APPROVED", statement.getId());
     }
 }
+    private void validateOffers(List<LoanOfferDto> offers) {
+        int received = offers == null ? 0 : offers.size();
+        if (received != EXPECTED_OFFERS_COUNT) {
+            throw new CalculatorUnavailableException(
+                    "Калькулятор вернул предложений: %d, ожидалось: %d".formatted(received, EXPECTED_OFFERS_COUNT),
+                    null);
+        }
+        if (offers.stream().anyMatch(offer -> offer.rate() == null)) {
+            throw new CalculatorUnavailableException("Калькулятор вернул предложение без ставки", null);
+        }
+    }
 
     private void revertSelection(UUID statementId, RuntimeException cause) {
         log.warn("Credit calculation failed for statement {}, reverting to PREAPPROVAL", statementId);

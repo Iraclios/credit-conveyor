@@ -59,9 +59,17 @@ public class StatementUpdater {
         log.info("Statement {} moved to CC_APPROVED", saved.getId());
     }
 
-    private Statement findStatement(UUID id) {
-        return statementRepository.findById(id)
-                .orElseThrow(() -> new StatementNotFoundException(id));
+    /**
+     * Для отката выбора предложения и возвращаения заявки из APPROVED в PREAPPROVAL.
+     *
+     * <p>Используется как резервный механизм, если после фиксации выбора не удалось получить ответ
+     * от калькулятора. Очищает выбранное предложение и добавляет запись в историю статусов,
+     * чтобы клиент мог выбрать предложение повторно. Если заявка уже не в
+     * статусе APPROVED, ничего не меняется.
+     *
+     * @param statementId идентификатор заявки
+     * @throws StatementNotFoundException если заявка с указанным id не найдена
+     */
     @Transactional
     public void revertToPreapproval(UUID statementId) {
         Statement statement = findStatementForUpdate(statementId);
@@ -75,10 +83,25 @@ public class StatementUpdater {
         log.info("Statement {} reverted to PREAPPROVAL", statementId);
     }
 
+    /**
+     * Для поиска заявки по идентификатору с последующей блокировкой строки до конца текущей транзакции
+     *
+     * @param id идентификатор заявки
+     * @return найденная заявка
+     * @throws StatementNotFoundException если заявка не найдена
+     */
     private Statement findStatementForUpdate(UUID id) {
         return statementRepository.findWithLockingById(id).orElseThrow(() -> new StatementNotFoundException(id));
     }
 
+    /**
+     * Вспомогательный метод для смены статуса заявки и добавления соответствующей записи
+     * (с текущим временем) в историю статусов
+     *
+     * @param statement заявка, которую нужно обновить
+     * @param status новый статус заявки
+     * @param changeType способ изменения статуса
+     */
     private void changeStatus(Statement statement, ApplicationStatus status, ChangeType changeType) {
         statement.setStatus(status);
         List<StatementStatusHistoryDto> history = new ArrayList<>(statement.getStatusHistory());
