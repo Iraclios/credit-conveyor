@@ -28,6 +28,10 @@ buildNumber.properties
 *.iml
 *.ipr
 
+### Node ###
+node_modules/
+dist/
+
 ### Secrets ###
 .env
 *.env
