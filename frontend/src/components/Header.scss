@@ -1,0 +1,61 @@
+@use '../styles/variables' as *;
+
+.header {
+  &__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 64px;
+
+    @include respond($bp-mobile) {
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      height: auto;
+      padding: 12px 0;
+    }
+  }
+
+  &__logo {
+    justify-self: start;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    color: $color-logo;
+  }
+
+  &__nav {
+    display: flex;
+    gap: 40px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    color: #1d1929;
+
+    @include respond($bp-tablet) {
+      gap: 24px;
+    }
+    @include respond($bp-mobile) {
+      order: 3;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+  }
+
+  &__link {
+    transition: color 0.2s;
+    &:hover {
+      color: $color-link-hover;
+    }
+    &--active {
+      color: #b2a35f;
+    }
+  }
+
+  &__button {
+    justify-self: end;
+    width: 128px;
+    border-radius: 16px;
+  }
+}
