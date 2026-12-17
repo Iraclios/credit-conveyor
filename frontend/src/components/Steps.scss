@@ -1,0 +1,58 @@
+@use '../styles/variables' as *;
+
+.steps {
+  margin-top: 96px;
+  text-align: center;
+
+  &__title {
+    margin-bottom: 16px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.47;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px 56px;
+    @include respond($bp-tablet) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 20px 36px;
+
+    &::before {
+      content: '';
+      grid-column: 2;
+      grid-row: 1;
+      height: 2px;
+      background: $color-line;
+      opacity: 0.4;
+    }
+  }
+
+  &__number {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #d9d9d9;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.47;
+  }
+
+  &__text {
+    grid-column: 1 / -1;
+    font-weight: 500;
+    line-height: 1.47;
+  }
+}
