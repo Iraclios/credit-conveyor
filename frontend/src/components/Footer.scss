@@ -1,0 +1,60 @@
+@use '../styles/variables' as *;
+
+.footer {
+  padding: 96px 0;
+  background: $color-footer;
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  &__logo {
+    width: 158px;
+    height: 50px;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
+  }
+  &__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-style: normal;
+  }
+  &__phone {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.47;
+  }
+  &__email {
+    font-weight: 500;
+    line-height: 1.47;
+    letter-spacing: 0.02em;
+    color: #2d3748;
+  }
+
+  &__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    max-width: 1242px;
+    margin-top: 32px;
+    font-weight: 500;
+    line-height: 1.47;
+    letter-spacing: 0.02em;
+  }
+  &__link:hover {
+    color: $color-link-hover;
+  }
+
+  &__legal {
+    margin-top: 28px;
+    padding-top: 32px;
+    border-top: 2px solid #fff;
+    font-weight: 500;
+    line-height: 1.47;
+    letter-spacing: 0.02em;
+    color: #2d3748;
+  }
+}

@@ -1,0 +1,32 @@
+$color-bg: #f5f4ff;
+$color-text: #222222;
+$color-muted: #3d3d3d;
+$color-primary: #003cff;
+$color-primary-hover: #7796c0;
+$color-link-hover: #b2a35f;
+$color-error: #ff5631;
+$color-card: #eaecee;
+$color-card-accent: rgba(127, 146, 172, 0.7);
+$color-input: #f9f5e3;
+$color-input-border: rgba(128, 128, 128, 0.2);
+$color-focus: #5b35d5;
+$color-logo: #b4387a;
+$color-tab: #7b7454;
+$color-footer: #e7e7e7;
+$color-line: #808080;
+
+$font-main: 'Ubuntu', system-ui, sans-serif;
+$container: 1300px;
+$radius-card: 28px;
+$shadow-card:
+  0 2px 4px rgba(0, 0, 0, 0.1),
+  0 0 2px rgba(0, 0, 0, 0.1);
+
+$bp-tablet: 1024px;
+$bp-mobile: 640px;
+
+@mixin respond($width) {
+  @media (max-width: $width) {
+    @content;
+  }
+}

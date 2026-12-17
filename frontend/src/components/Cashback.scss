@@ -1,0 +1,42 @@
+@use '../styles/variables' as *;
+
+.cashback {
+  margin-top: 32px;
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    @include respond($bp-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    @include respond($bp-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__item {
+    min-height: 163px;
+    padding: 32px;
+    border-radius: $radius-card;
+    background: $color-card;
+    box-shadow: $shadow-card;
+
+    &--accent {
+      background: rgba(136, 179, 184, 0.6);
+    }
+  }
+
+  &__text {
+    min-height: 46px;
+    font-weight: 500;
+    line-height: 1.47;
+    color: rgba(67, 67, 67, 0.9);
+  }
+  &__percent {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.47;
+  }
+}
