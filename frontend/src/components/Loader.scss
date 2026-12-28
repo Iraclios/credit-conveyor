@@ -1,0 +1,20 @@
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader {
+  animation: loader-spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 3s;
+  }
+
+  &__track {
+    stroke: var(--loader-track, #808080);
+  }
+  &__arc {
+    stroke: var(--loader-arc, #b4387a);
+  }
+}

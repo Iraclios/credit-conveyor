@@ -1,6 +1,7 @@
 @use '../styles/variables' as *;
 
 .button {
+  position: relative;
   height: 50px;
   padding: 0 24px;
   border: 0;
@@ -21,5 +22,19 @@
   &:focus-visible {
     outline: 2px solid $color-focus;
     outline-offset: 2px;
+  }
+
+  &--loading {
+    cursor: progress;
+  }
+  &--loading &__content {
+    visibility: hidden;
+  }
+  &__loader {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    --loader-track: rgba(255, 255, 255, 0.35);
+    --loader-arc: #fff;
   }
 }

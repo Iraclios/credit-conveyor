@@ -1,9 +1,15 @@
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { PRESCORING_DEFAULTS, PRESCORING_FIELDS } from '../constants/loanForm';
+import {
+  LOAN_FORM_ID,
+  PRESCORING_DEFAULTS,
+  PRESCORING_FIELDS,
+  SUBMIT_DELAY_MS,
+} from '../constants/loanForm';
 import type { PrescoringFormValues } from '../types/form';
 import { formatNumber } from '../utils/format';
 import { AmountField } from './AmountField';
 import { Button } from './Button';
+import { Divider } from './Divider';
 import { FormField } from './FormField';
 import { Input } from './Input';
 import { Select } from './Select';
@@ -18,17 +24,18 @@ export const LoanForm = () => {
     register,
     handleSubmit,
     control,
-    formState: { errors, touchedFields },
+    formState: { errors, touchedFields, isSubmitting },
   } = methods;
   const values = useWatch({ control });
 
-  const onSubmit = () => {
-    // todo
+  const onSubmit = async () => {
+    // Имитация отправки: здесь будет запрос к бэкенду в следующих заданиях
+    await new Promise((resolve) => setTimeout(resolve, SUBMIT_DELAY_MS));
   };
 
   return (
     <FormProvider {...methods}>
-      <section className="loan-form">
+      <section id={LOAN_FORM_ID} className="loan-form">
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="loan-form__top">
             <div className="loan-form__left">
@@ -38,6 +45,12 @@ export const LoanForm = () => {
               </div>
               <AmountField />
             </div>
+            <Divider
+              orientation="vertical"
+              variant="dashed"
+              color="#c4c4c4"
+              className="loan-form__divider"
+            />
             <div className="loan-form__summary">
               <h3 className="loan-form__summary-title">You have chosen the amount</h3>
               <p className="loan-form__summary-value">
@@ -100,7 +113,7 @@ export const LoanForm = () => {
             </div>
           </fieldset>
 
-          <Button type="submit" className="loan-form__submit">
+          <Button type="submit" loading={isSubmitting} className="loan-form__submit">
             Continue
           </Button>
         </form>

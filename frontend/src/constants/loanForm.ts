@@ -91,3 +91,6 @@ export const PRESCORING_FIELDS: FormFieldConfig[] = [
     mask: onlyDigits,
   },
 ];
+
+export const LOAN_FORM_ID = 'loan-form';
+export const SUBMIT_DELAY_MS = 1500;

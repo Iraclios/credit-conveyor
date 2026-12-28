@@ -48,10 +48,12 @@
     color: $color-link-hover;
   }
 
-  &__legal {
+  &__divider {
     margin-top: 28px;
-    padding-top: 32px;
-    border-top: 2px solid #fff;
+  }
+
+  &__legal {
+    margin-top: 32px;
     font-weight: 500;
     line-height: 1.47;
     letter-spacing: 0.02em;

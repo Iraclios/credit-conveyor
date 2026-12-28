@@ -1,0 +1,33 @@
+@use '../styles/variables' as *;
+
+.tooltip {
+  position: relative;
+
+  &:focus {
+    outline: none;
+  }
+  &:hover:not(&--dismissed) &__bubble,
+  &:focus:not(&--dismissed) &__bubble {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  &__bubble {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 1;
+    width: 168px;
+    padding: 4px 7px;
+    transform: translateX(-50%);
+    background: $color-muted;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.1;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+}

@@ -1,29 +1,28 @@
-import { useState } from 'react';
-import { Hero } from '../components/Hero';
-import { Tabs } from '../components/Tabs';
-import type { TabId } from '../types/tabs';
-import { Features } from '../components/Features';
-import { RatesTable } from '../components/RatesTable';
 import { Cashback } from '../components/Cashback';
 import { Faq } from '../components/Faq';
-import { Steps } from '../components/Steps';
+import { Features } from '../components/Features';
+import { Hero } from '../components/Hero';
 import { LoanForm } from '../components/LoanForm';
+import { RatesTable } from '../components/RatesTable';
+import { Steps } from '../components/Steps';
+import { Tabs } from '../components/Tabs';
+import { TABS } from '../constants/tabs';
+import type { TabId } from '../types/tabs';
 
-export const LoanPage = () => {
-  const [tab, setTab] = useState<TabId>('about');
-
-  return (
-    <main className="container">
-      <Hero />
-      <Tabs active={tab} onChange={setTab} />
-      <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'about' && <Features />}
-        {tab === 'rates' && <RatesTable />}
-        {tab === 'cashback' && <Cashback />}
-        {tab === 'faq' && <Faq />}
-      </div>
-      <Steps />
-      <LoanForm />
-    </main>
-  );
+const TAB_CONTENT: Record<TabId, JSX.Element> = {
+  about: <Features />,
+  rates: <RatesTable />,
+  cashback: <Cashback />,
+  faq: <Faq />,
 };
+
+const TAB_ITEMS = TABS.map((tab) => ({ ...tab, content: TAB_CONTENT[tab.id] }));
+
+export const LoanPage = () => (
+  <main className="container">
+    <Hero />
+    <Tabs items={TAB_ITEMS} ariaLabel="Card sections" />
+    <Steps />
+    <LoanForm />
+  </main>
+);

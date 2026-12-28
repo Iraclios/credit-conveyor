@@ -11,9 +11,11 @@
     padding: 20px;
   }
 
+  scroll-margin-top: 20px;
+
   &__top {
     display: grid;
-    grid-template-columns: 568px 1fr;
+    grid-template-columns: 568px auto 1fr;
     gap: 40px;
     @include respond($bp-tablet) {
       grid-template-columns: 1fr;
@@ -38,12 +40,9 @@
     line-height: 1;
   }
 
-  &__summary {
-    padding-left: 41px;
-    border-left: 1px dashed #c4c4c4;
+  &__divider {
     @include respond($bp-tablet) {
-      padding: 0;
-      border: 0;
+      display: none;
     }
   }
 

@@ -1,6 +1,7 @@
 import logo from '../assets/images/logo-neoflex.png';
-import './Footer.scss';
 import { FOOTER_LINKS } from '../constants/navigation';
+import { Divider } from './Divider';
+import './Footer.scss';
 
 export const Footer = () => {
   return (
@@ -24,6 +25,7 @@ export const Footer = () => {
             </a>
           ))}
         </nav>
+        <Divider className="footer__divider" color="#fff" thickness={2} />
         <p className="footer__legal">
           We use cookies to personalize our services and improve the user experience of our website.
           Cookies are small files containing information about previous visits to a website. If you
