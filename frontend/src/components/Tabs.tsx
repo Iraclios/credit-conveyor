@@ -1,20 +1,13 @@
+import { TABS } from '../constants/tabs';
+import type { TabId } from '../types/tabs';
 import './Tabs.scss';
-
-export type TabId = 'about' | 'rates' | 'cashback' | 'faq';
-
-export const TABS: { id: TabId; label: string }[] = [
-  { id: 'about', label: 'About card' },
-  { id: 'rates', label: 'Rates and conditions' },
-  { id: 'cashback', label: 'Cashback' },
-  { id: 'faq', label: 'FAQ' },
-];
 
 interface TabsProps {
   active: TabId;
   onChange: (id: TabId) => void;
 }
 
-export function Tabs({ active, onChange }: TabsProps) {
+export const Tabs = ({ active, onChange }: TabsProps) => {
   return (
     <div className="tabs" role="tablist" aria-label="Card sections">
       {TABS.map(({ id, label }) => (
@@ -33,4 +26,4 @@ export function Tabs({ active, onChange }: TabsProps) {
       ))}
     </div>
   );
-}
+};

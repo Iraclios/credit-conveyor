@@ -1,20 +1,8 @@
 import logo from '../assets/images/logo-neoflex.png';
 import './Footer.scss';
+import { FOOTER_LINKS } from '../constants/navigation';
 
-const LINKS = [
-  'About bank',
-  'Ask a Question',
-  'Quality of service',
-  'Requisites',
-  'Press center',
-  'Bank career',
-  'Investors',
-  'Analytics',
-  'Business and processes',
-  'Compliance and business ethics',
-];
-
-export function Footer() {
+export const Footer = () => {
   return (
     <footer className="footer">
       <div className="footer__inner container">
@@ -30,7 +18,7 @@ export function Footer() {
           </address>
         </div>
         <nav className="footer__nav" aria-label="Footer">
-          {LINKS.map((name) => (
+          {FOOTER_LINKS.map((name) => (
             <a key={name} href="#" className="footer__link">
               {name}
             </a>
@@ -44,4 +32,4 @@ export function Footer() {
       </div>
     </footer>
   );
-}
+};

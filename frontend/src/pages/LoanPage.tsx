@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Hero } from '../components/Hero';
 import { Tabs } from '../components/Tabs';
-import type { TabId } from '../components/Tabs';
+import type { TabId } from '../types/tabs';
 import { Features } from '../components/Features';
 import { RatesTable } from '../components/RatesTable';
 import { Cashback } from '../components/Cashback';
@@ -9,7 +9,7 @@ import { Faq } from '../components/Faq';
 import { Steps } from '../components/Steps';
 import { LoanForm } from '../components/LoanForm';
 
-export function LoanPage() {
+export const LoanPage = () => {
   const [tab, setTab] = useState<TabId>('about');
 
   return (
@@ -26,4 +26,4 @@ export function LoanPage() {
       <LoanForm />
     </main>
   );
-}
+};

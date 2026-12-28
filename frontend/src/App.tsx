@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { LoanPage } from './pages/LoanPage';
 
-function App() {
+const App = () => {
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -11,6 +11,6 @@ function App() {
       </Route>
     </Routes>
   );
-}
+};
 
 export default App;

@@ -9,7 +9,7 @@ interface AccordionProps {
   defaultOpen?: boolean;
 }
 
-export function Accordion({ question, children, defaultOpen = true }: AccordionProps) {
+export const Accordion = ({ question, children, defaultOpen = true }: AccordionProps) => {
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
 
@@ -38,4 +38,4 @@ export function Accordion({ question, children, defaultOpen = true }: AccordionP
       </div>
     </div>
   );
-}
+};

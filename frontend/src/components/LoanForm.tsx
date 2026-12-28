@@ -1,115 +1,38 @@
 import { useState } from 'react';
 import type { ChangeEvent, CSSProperties, FormEvent } from 'react';
 import { Button } from './Button';
+import {
+  AMOUNT_DEFAULT,
+  AMOUNT_MAX,
+  AMOUNT_MIN,
+  AMOUNT_STEP,
+  LOAN_FORM_FIELDS,
+  TERMS,
+} from '../constants/loanForm';
+import type { Field } from '../types/form';
+import { formatDate } from '../utils/date';
+import { formatNumber } from '../utils/format';
 import './LoanForm.scss';
 
-const MIN = 15000;
-const MAX = 600000;
-const TERMS = ['6 month', '12 month', '18 month', '24 month'];
-
-interface Field {
-  id: string;
-  label: string;
-  placeholder?: string;
-  type?: string;
-  required?: boolean;
-  maxLength?: number;
-  numeric?: boolean;
-  mask?: 'date';
-  validate?: (value: string) => string;
-}
-
-const formatDate = (raw: string) => {
-  const d = raw.replace(/\D/g, '').slice(0, 8);
-  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('-');
-};
-
-const isAdult = (value: string) => {
-  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
-  if (!match) return false;
-  const [day, month, year] = match.slice(1).map(Number);
-  const date = new Date(year, month - 1, day);
-  const limit = new Date();
-  limit.setFullYear(limit.getFullYear() - 18);
-  const isReal = date.getDate() === day && date.getMonth() === month - 1;
-  return isReal && year >= 1900 && date <= limit;
-};
-
-const FIELDS: Field[] = [
-  {
-    id: 'lastName',
-    label: 'Your last name',
-    placeholder: 'For Example Doe',
-    required: true,
-    validate: (v) => (v.trim() ? '' : 'Enter your last name'),
-  },
-  {
-    id: 'firstName',
-    label: 'Your first name',
-    placeholder: 'For Example Jhon',
-    required: true,
-    validate: (v) => (v.trim() ? '' : 'Enter your first name'),
-  },
-  { id: 'patronymic', label: 'Your patronymic', placeholder: 'For Example Victorovich' },
-  { id: 'term', label: 'Select term', required: true },
-  {
-    id: 'email',
-    label: 'Your email',
-    placeholder: 'test@gmail.com',
-    type: 'email',
-    required: true,
-    validate: (v) => (/^\S+@\S+\.\S+$/.test(v) ? '' : 'Incorrect email address'),
-  },
-  {
-    id: 'birthDate',
-    label: 'Your date of birth',
-    placeholder: 'Select Date and Time',
-    maxLength: 10,
-    mask: 'date',
-    required: true,
-    validate: (v) => (isAdult(v) ? '' : 'Incorrect date of birth'),
-  },
-  {
-    id: 'passportSeries',
-    label: 'Your passport series',
-    placeholder: '0000',
-    required: true,
-    maxLength: 4,
-    numeric: true,
-    validate: (v) => (/^\d{4}$/.test(v) ? '' : 'The series must be 4 digits'),
-  },
-  {
-    id: 'passportNumber',
-    label: 'Your passport number',
-    placeholder: '000000',
-    required: true,
-    maxLength: 6,
-    numeric: true,
-    validate: (v) => (/^\d{6}$/.test(v) ? '' : 'The series must be 6 digits'),
-  },
-];
-
-const format = (n: number) => new Intl.NumberFormat('ru-RU').format(n);
-
-export function LoanForm() {
-  const [amount, setAmount] = useState(150000);
+export const LoanForm = () => {
+  const [amount, setAmount] = useState(AMOUNT_DEFAULT);
   const [values, setValues] = useState<Record<string, string>>({ term: TERMS[0] });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const errorOf = (field: Field) =>
     touched[field.id] && field.validate ? field.validate(values[field.id] ?? '') : '';
 
-  function handleChange(field: Field, e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+  const handleChange = (field: Field, e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     let value = e.target.value;
     if (field.numeric) value = value.replace(/\D/g, '');
     if (field.mask === 'date') value = formatDate(value);
     setValues((prev) => ({ ...prev, [field.id]: value }));
-  }
+  };
 
-  function handleSubmit(event: FormEvent) {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    setTouched(Object.fromEntries(FIELDS.map((f) => [f.id, true])));
-  }
+    setTouched(Object.fromEntries(LOAN_FORM_FIELDS.map((f) => [f.id, true])));
+  };
 
   return (
     <section className="loan-form">
@@ -124,36 +47,38 @@ export function LoanForm() {
               <label htmlFor="amount" className="loan-form__slider-label">
                 Select amount
               </label>
-              <output className="loan-form__slider-value">{format(amount)}</output>
+              <output className="loan-form__slider-value">{formatNumber(amount)}</output>
               <input
                 id="amount"
                 className="loan-form__range"
                 type="range"
-                min={MIN}
-                max={MAX}
-                step={1000}
+                min={AMOUNT_MIN}
+                max={AMOUNT_MAX}
+                step={AMOUNT_STEP}
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 style={
-                  { '--progress': `${((amount - MIN) / (MAX - MIN)) * 100}%` } as CSSProperties
+                  {
+                    '--progress': `${((amount - AMOUNT_MIN) / (AMOUNT_MAX - AMOUNT_MIN)) * 100}%`,
+                  } as CSSProperties
                 }
               />
               <div className="loan-form__slider-range">
-                <span>{format(MIN)}</span>
-                <span>{format(MAX)}</span>
+                <span>{formatNumber(AMOUNT_MIN)}</span>
+                <span>{formatNumber(AMOUNT_MAX)}</span>
               </div>
             </div>
           </div>
           <div className="loan-form__summary">
             <h3 className="loan-form__summary-title">You have chosen the amount</h3>
-            <p className="loan-form__summary-value">{format(amount)} ₽</p>
+            <p className="loan-form__summary-value">{formatNumber(amount)} ₽</p>
           </div>
         </div>
 
         <fieldset className="loan-form__contacts">
           <legend className="loan-form__subtitle">Contact Information</legend>
           <div className="loan-form__grid">
-            {FIELDS.map((field) => {
+            {LOAN_FORM_FIELDS.map((field) => {
               const error = errorOf(field);
               const {
                 id,
@@ -215,4 +140,4 @@ export function LoanForm() {
       </form>
     </section>
   );
-}
+};

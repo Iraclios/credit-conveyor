@@ -1,18 +1,9 @@
 import { Button } from './Button';
 import cardImage from '../assets/images/card.jpg';
 import './Hero.scss';
+import { HERO_STATS } from '../constants/hero';
 
-const STATS = [
-  {
-    value: 'Up to 160 days',
-    label: 'No percent',
-    hint: 'When repaying the full debt up to 160 days.',
-  },
-  { value: 'Up to 600 000 ₽', label: 'Credit limit', hint: 'Over the limit will accrue percent' },
-  { value: '0 ₽', label: 'Card service is free', hint: 'Promotion valid until December 31, 2022.' },
-];
-
-export function Hero() {
+export const Hero = () => {
   return (
     <section className="hero">
       <div className="hero__content">
@@ -23,7 +14,7 @@ export function Hero() {
           Cash withdrawals and transfers without commission and interest.
         </p>
         <dl className="hero__stats">
-          {STATS.map(({ value, label, hint }, i) => (
+          {HERO_STATS.map(({ value, label, hint }, i) => (
             <div key={value} className="hero__stat" tabIndex={0} aria-describedby={`hint-${i}`}>
               <dt className="hero__stat-value">{value}</dt>
               <dd className="hero__stat-label">{label}</dd>
@@ -38,4 +29,4 @@ export function Hero() {
       <img className="hero__image" src={cardImage} alt="Platinum digital credit card" />
     </section>
   );
-}
+};
