@@ -1,0 +1,55 @@
+@use '../styles/variables' as *;
+
+.accordion {
+  border-bottom: 1px solid #e2e8f0;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.47;
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 30px 32px;
+    border: 0;
+    background: none;
+    color: #1c1c1e;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $color-focus;
+      outline-offset: -2px;
+    }
+  }
+
+  &__icon {
+    flex: none;
+    transition: transform 0.2s;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__panel {
+    padding: 18px 32px 32px;
+  }
+
+  &__answer {
+    font-weight: 400;
+    line-height: 1.47;
+    color: $color-tab;
+  }
+}

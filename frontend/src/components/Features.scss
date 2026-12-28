@@ -1,0 +1,59 @@
+@use '../styles/variables' as *;
+
+.features {
+  margin-top: 48px;
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 40px;
+
+    @include respond($bp-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    @include respond($bp-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__item {
+    grid-column: span 2;
+    min-height: 236px;
+    padding: 32px;
+    border-radius: $radius-card;
+    background: $color-card;
+    box-shadow: $shadow-card;
+    &--wide {
+      grid-column: span 3;
+    }
+    &--accent {
+      background: $color-card-accent;
+    }
+
+    @include respond($bp-tablet) {
+      grid-column: span 1;
+      &--wide {
+        grid-column: span 1;
+      }
+    }
+  }
+
+  &__icon {
+    display: block;
+    margin-bottom: 24px;
+  }
+  &__title {
+    margin-bottom: 16px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.47;
+    letter-spacing: 0.02em;
+  }
+  &__text {
+    min-height: 48px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+}

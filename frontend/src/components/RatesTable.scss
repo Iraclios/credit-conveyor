@@ -1,0 +1,37 @@
+@use '../styles/variables' as *;
+
+.rates {
+  margin-top: 16px;
+
+  &__list {
+    max-width: 1016px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 326px 1fr;
+    gap: 8px 32px;
+    padding: 24px 0;
+    border-bottom: 1px solid #7f92ac;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+    @include respond($bp-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__term,
+  &__value {
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+  }
+  &__value {
+    color: #434343;
+  }
+  &__line {
+    display: block;
+  }
+}

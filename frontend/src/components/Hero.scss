@@ -1,0 +1,94 @@
+@use '../styles/variables' as *;
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  align-items: start;
+  margin-top: 20px;
+  padding: 48px 134px 48px 32px;
+  border-radius: 28.8px;
+  background: linear-gradient(
+    180deg,
+    rgba(203, 213, 224, 0.62) 33.8%,
+    rgba(254, 235, 200, 0.56) 64.2%
+  );
+  box-shadow: $shadow-card;
+
+  @include respond($bp-tablet) {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 32px;
+  }
+
+  &__title {
+    margin-bottom: 48px;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: #fff;
+    @include respond($bp-mobile) {
+      font-size: 32px;
+    }
+  }
+  &__text {
+    margin-bottom: 32px;
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    color: #2d3748;
+  }
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 80px;
+    margin-bottom: 32px;
+    color: $color-muted;
+  }
+  &__stat {
+    position: relative;
+
+    &:hover .hero__tooltip,
+    &:focus .hero__tooltip {
+      opacity: 1;
+    }
+    &:focus {
+      outline: none;
+    }
+  }
+  &__stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+  }
+  &__stat-label {
+    margin-top: 8px;
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+  }
+  &__tooltip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 1;
+    width: 168px;
+    padding: 4px 7px;
+    transform: translateX(-50%);
+    background: $color-muted;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  &__image {
+    width: 380px;
+    border-radius: 20px;
+    justify-self: center;
+    transform: rotate(10deg);
+  }
+}
