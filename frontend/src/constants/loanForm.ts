@@ -1,63 +1,93 @@
-import type { Field } from '../types/form';
-import { isAdult } from '../utils/date';
+import type { FormFieldConfig, PrescoringFormValues } from '../types/form';
+import { formatDate } from '../utils/date';
+import { onlyDigits } from '../utils/format';
+import { EMAIL, FOUR_DIGITS, LATIN_NAME, SIX_DIGITS, validateBirthdate } from '../utils/validators';
 
-export const AMOUNT_MIN = 15000;
+export const AMOUNT_MIN = 150000;
 export const AMOUNT_MAX = 600000;
 export const AMOUNT_STEP = 1000;
-export const AMOUNT_DEFAULT = 150000;
 
-export const TERMS = ['6 month', '12 month', '18 month', '24 month'];
+export const TERM_OPTIONS = [6, 12, 18, 24].map((value) => ({ value, label: `${value} month` }));
 
-export const LOAN_FORM_FIELDS: Field[] = [
+export const PRESCORING_DEFAULTS: PrescoringFormValues = {
+  amount: 150000,
+  term: 6,
+  lastName: '',
+  firstName: '',
+  middleName: '',
+  email: '',
+  birthdate: '',
+  passportSeries: '',
+  passportNumber: '',
+};
+
+const LATIN_ONLY = { value: LATIN_NAME, message: 'Use latin letters only' };
+
+export const PRESCORING_FIELDS: FormFieldConfig[] = [
   {
-    id: 'lastName',
+    kind: 'text',
+    name: 'lastName',
     label: 'Your last name',
     placeholder: 'For Example Doe',
-    required: true,
-    validate: (v) => (v.trim() ? '' : 'Enter your last name'),
+    required: 'Enter your last name',
+    pattern: LATIN_ONLY,
   },
   {
-    id: 'firstName',
+    kind: 'text',
+    name: 'firstName',
     label: 'Your first name',
     placeholder: 'For Example Jhon',
-    required: true,
-    validate: (v) => (v.trim() ? '' : 'Enter your first name'),
+    required: 'Enter your first name',
+    pattern: LATIN_ONLY,
   },
-  { id: 'patronymic', label: 'Your patronymic', placeholder: 'For Example Victorovich' },
-  { id: 'term', label: 'Select term', required: true },
   {
-    id: 'email',
+    kind: 'text',
+    name: 'middleName',
+    label: 'Your patronymic',
+    placeholder: 'For Example Victorovich',
+    pattern: LATIN_ONLY,
+  },
+  { kind: 'select', name: 'term', label: 'Select term', required: true, options: TERM_OPTIONS },
+  {
+    kind: 'text',
+    name: 'email',
     label: 'Your email',
     placeholder: 'test@gmail.com',
     type: 'email',
-    required: true,
-    validate: (v) => (/^\S+@\S+\.\S+$/.test(v) ? '' : 'Incorrect email address'),
+    required: 'Incorrect email address',
+    pattern: { value: EMAIL, message: 'Incorrect email address' },
   },
   {
-    id: 'birthDate',
+    kind: 'text',
+    name: 'birthdate',
     label: 'Your date of birth',
     placeholder: 'Select Date and Time',
     maxLength: 10,
-    mask: 'date',
-    required: true,
-    validate: (v) => (isAdult(v) ? '' : 'Incorrect date of birth'),
+    inputMode: 'numeric',
+    required: 'Incorrect date of birth',
+    validate: validateBirthdate,
+    mask: formatDate,
   },
   {
-    id: 'passportSeries',
+    kind: 'text',
+    name: 'passportSeries',
     label: 'Your passport series',
     placeholder: '0000',
-    required: true,
     maxLength: 4,
-    numeric: true,
-    validate: (v) => (/^\d{4}$/.test(v) ? '' : 'The series must be 4 digits'),
+    inputMode: 'numeric',
+    required: 'The series must be 4 digits',
+    pattern: { value: FOUR_DIGITS, message: 'The series must be 4 digits' },
+    mask: onlyDigits,
   },
   {
-    id: 'passportNumber',
+    kind: 'text',
+    name: 'passportNumber',
     label: 'Your passport number',
     placeholder: '000000',
-    required: true,
     maxLength: 6,
-    numeric: true,
-    validate: (v) => (/^\d{6}$/.test(v) ? '' : 'The series must be 6 digits'),
+    inputMode: 'numeric',
+    required: 'The series must be 6 digits',
+    pattern: { value: SIX_DIGITS, message: 'The series must be 6 digits' },
+    mask: onlyDigits,
   },
 ];
