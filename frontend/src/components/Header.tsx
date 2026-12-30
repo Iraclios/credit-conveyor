@@ -1,10 +1,9 @@
 import { Link, NavLink } from 'react-router-dom';
 import { Button } from './Button';
 import './Header.scss';
+import { HEADER_LINKS } from '../constants/navigation';
 
-const OTHER_LINKS = ['Product', 'Account', 'Resources'];
-
-export function Header() {
+export const Header = () => {
   return (
     <header className="header">
       <div className="header__inner container">
@@ -18,7 +17,7 @@ export function Header() {
           >
             Credit card
           </NavLink>
-          {OTHER_LINKS.map((name) => (
+          {HEADER_LINKS.map((name) => (
             <a key={name} href="#" className="header__link">
               {name}
             </a>
@@ -30,4 +29,4 @@ export function Header() {
       </div>
     </header>
   );
-}
+};

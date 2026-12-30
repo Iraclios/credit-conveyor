@@ -1,0 +1,12 @@
+@use '../styles/variables' as *;
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__error {
+    color: $color-error;
+    font-weight: 500;
+  }
+}

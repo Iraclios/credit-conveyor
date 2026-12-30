@@ -1,36 +1,44 @@
+import { useId, useState } from 'react';
+import type { TabItem } from '../types/tabs';
 import './Tabs.scss';
 
-export type TabId = 'about' | 'rates' | 'cashback' | 'faq';
-
-export const TABS: { id: TabId; label: string }[] = [
-  { id: 'about', label: 'About card' },
-  { id: 'rates', label: 'Rates and conditions' },
-  { id: 'cashback', label: 'Cashback' },
-  { id: 'faq', label: 'FAQ' },
-];
-
 interface TabsProps {
-  active: TabId;
-  onChange: (id: TabId) => void;
+  items: TabItem[];
+  defaultActiveId?: string;
+  ariaLabel?: string;
 }
 
-export function Tabs({ active, onChange }: TabsProps) {
+export const Tabs = ({ items, defaultActiveId, ariaLabel }: TabsProps) => {
+  const [activeId, setActiveId] = useState(defaultActiveId ?? items[0].id);
+  const baseId = useId();
+  const activeItem = items.find((item) => item.id === activeId);
+
   return (
-    <div className="tabs" role="tablist" aria-label="Card sections">
-      {TABS.map(({ id, label }) => (
-        <button
-          key={id}
-          id={`tab-${id}`}
-          type="button"
-          role="tab"
-          aria-selected={id === active}
-          aria-controls="tab-panel"
-          className={`tabs__item${id === active ? ' tabs__item--active' : ''}`}
-          onClick={() => onChange(id)}
+      <div className="tabs">
+        <div className="tabs__list" role="tablist" aria-label={ariaLabel}>
+          {items.map(({ id, label }) => (
+              <button
+                  key={id}
+                  id={`${baseId}-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={id === activeId}
+                  aria-controls={`${baseId}-panel`}
+                  className={`tabs__item${id === activeId ? ' tabs__item--active' : ''}`}
+                  onClick={() => setActiveId(id)}
+              >
+                {label}
+              </button>
+          ))}
+        </div>
+        <div
+            id={`${baseId}-panel`}
+            role="tabpanel"
+            aria-labelledby={`${baseId}-tab-${activeId}`}
+            className="tabs__panel"
         >
-          {label}
-        </button>
-      ))}
-    </div>
+          {activeItem?.content}
+        </div>
+      </div>
   );
-}
+};

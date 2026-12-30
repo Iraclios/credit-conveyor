@@ -50,3 +50,11 @@ img {
   width: min($container, calc(100% - 32px));
   margin-inline: auto;
 }
+
+html {
+  scroll-behavior: smooth;
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
